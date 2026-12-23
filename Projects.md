@@ -32,11 +32,17 @@ The first ship teaches the travel time of the beam. The second tests the origina
 - [x] Test the audio signal, pointer capture, keyboard steering, pause and reshuffle.
 - [x] Render [First Flight](orchestra/First-Flight.mp3), a 35-second performance. It starts with Moonrise, visits Lanterns and First Snow, and returns home. The instrument generated the notes in an offline audio context with two scripted sweeps of the flock.
 
-## 04 · The Echo Atlas — In progress
+## 04 · The Echo Atlas — Built and tested
 
-What would a map sound like? In a flooded cave, three lost bells answer your sonar. I want to try two ways of navigating the same place. One player reads the contours left by each pulse. Another closes their eyes and counts the notes that come back.
+[Enter Stillwater](echo-atlas/index.html). What would a map sound like? In each flooded cave, three lost bells answer your sonar. You can read the contours left by each pulse or close your eyes and count the notes that come back.
 
-The first experiment is a fork where the strongest echo points away from a bell’s apparent position. Sound has to follow the tunnel around a wall.
+My favorite moment is hearing a bell answer from a direction that seems wrong. The game finds a shortest route through the tunnels, so a wall can send you away from a bell before you can reach it. This is a navigation puzzle. The sounds encode directions, and the contours are procedurally drawn.
+
+### Listening experiment
+
+Press M for audio, then Space to send a pulse. After the low ping, count the high notes. One means north, two east, three south, four west. Move one step with the arrow keys and repeat. A chord marks a recovered bell. After the third bell the dive point calls you home. Save your finished chart to see your route.
+
+An automated player chose moves by counting the scheduled high notes. It recovered all nine bells and returned home in 44 moves in Stillwater, 74 in Glass Fault and 60 in Black Choir. The test also checked that the audio output contained a signal. I’d still like to know how easy it is for a person to distinguish three notes from four over a whole dive.
 
 ## 05 · The Orchard at Perihelion — Idea
 
