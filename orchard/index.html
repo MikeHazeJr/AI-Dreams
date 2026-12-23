@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Orchard at Perihelion</title>
+<style>
+*{box-sizing:border-box}
+:root{--pine:#132f2c;--moss:#36665c;--paper:#f6f3e7;--line:#c9cebc;--orange:#b4492c;--gold:#ffd594}
+body{margin:0;background:var(--paper);color:var(--pine);font:15px/1.45 system-ui,sans-serif}
+header,footer,nav,button,.row,.between,.brand,.actions,label{display:flex;align-items:center}
+header,.between,label,footer{justify-content:space-between}
+header,footer{padding:0 4.3%;background:var(--pine);color:var(--paper)}
+header{height:clamp(70px,9svh,96px)}
+.brand,h1,h2{font:normal clamp(25px,2.25vw,44px)/1.12 Georgia,serif;letter-spacing:-.045em;margin:0}
+.brand{gap:12px}
+.brand em{color:var(--gold)}
+nav,.row,.actions{gap:14px}
+svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.6}
+.brand svg{width:37px;height:40px;color:var(--gold)}
+button{background:none;color:inherit;font:500 14px system-ui;justify-content:center;border:1px solid transparent;padding:11px 15px;gap:9px;cursor:pointer;border-radius:24px;touch-action:manipulation;white-space:nowrap}
+button:disabled{opacity:.46;cursor:default}
+button:enabled:hover{background:#93b29e33}
+#rings,#finish,#speed,footer button{border-color:#cadfce5e}
+#rings{color:var(--gold)}
+.hero{position:relative;height:clamp(342px,48svh,46vw);overflow:hidden;background:#1c4748}
+#land{display:block;image-rendering:pixelated;width:100%;height:100%}
+#live{position:absolute;top:9%;left:4.3%;color:#fffaeb;text-shadow:0 1px 8px #172b32a6}
+#phase{font-size:clamp(40px,4.4vw,80px);margin:7px 0}
+#live .tag{color:#ffe6b3}
+#live p{margin:0;font-size:15px}
+.tag,small,output,.mono{font:12px/1.4 'Courier New',monospace;letter-spacing:.11em;text-transform:uppercase}
+output,.mono{font-size:14px;letter-spacing:.01em}
+#orbit{position:absolute;right:3.6%;top:2%;width:clamp(135px,14vw,248px);height:auto}
+footer{gap:2vw;padding-block:16px}
+#play{background:var(--gold);color:var(--pine);width:46px;height:46px;padding:0;flex:none}
+#play:hover{background:#ffe3b6}
+#speed{width:58px}
+#finish{min-width:122px}
+#year{white-space:nowrap;color:#f4f2df}
+#scrub{flex:1;min-width:60px}
+input{margin:0;appearance:none;background:linear-gradient(to right,var(--fg,var(--moss)) var(--pct),var(--bg,#d5d8c7) var(--pct)) no-repeat center/100% 3px;height:24px;cursor:pointer;width:100%}
+input::-webkit-slider-thumb{appearance:none;width:15px;height:15px;border-radius:50%;background:var(--fg,var(--moss));border:2px solid var(--edge,var(--paper));box-shadow:0 0 0 1px var(--fg,var(--moss))}
+input::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--fg,var(--moss));border:2px solid var(--edge,var(--paper))}
+footer input{--fg:var(--gold);--bg:#ffffff42;--edge:var(--pine)}
+#desk{display:grid;grid-template-columns:1.7fr 1fr 1fr;gap:2.7vw;padding:clamp(26px,4vh,54px) 4.3%}
+#desk section{min-width:0}
+#desk section+section{border-left:1px solid var(--line);padding-left:2.7vw}
+h2{font-size:clamp(24px,2vw,35px)}
+label{margin:17px 0 4px;gap:9px;font-size:14px}
+output{font-weight:bold}
+#chart{width:100%;height:133px;display:block;margin-top:15px}
+.legend{display:flex;gap:15px}
+.legend span{font-size:12px;display:flex;align-items:center;gap:7px}
+.legend span:before{content:'';display:block;width:9px;height:9px;border-radius:50%;background:var(--orange)}
+.legend span+span:before{background:var(--moss)}
+#desk p{margin:8px 0 0;font-size:13px;color:#50665c}
+#water{width:100%;padding:12px;background:var(--pine);color:var(--paper);margin-top:16px}
+#water:hover:enabled{background:var(--moss)}
+#water svg{color:#aee7d6}
+meter{appearance:none;width:100%;height:14px;display:block;margin-top:8px}
+meter::-webkit-meter-bar{border:0;background:#d3d8c9;border-radius:5px}
+meter::-webkit-meter-optimum-value{background:#4e827c}
+meter::-moz-meter-bar{background:#4e827c}
+#stats{margin:16px 0 0}
+dialog{padding:30px;background:var(--paper);color:var(--pine);width:min(92vw,540px);border:0;border-radius:16px;max-height:90svh}
+dialog::backdrop{background:#082521bc;backdrop-filter:blur(5px)}
+dialog p{line-height:1.55;color:#35544b}
+dialog button{border-color:var(--line)}
+dialog h2{font-size:32px}
+#book{width:min(94vw,840px)}
+#archive{display:grid;grid-template-columns:1.1fr 1fr;gap:20px;align-items:center;margin-block:18px}
+#wood{width:100%;cursor:pointer;display:block}
+#woodtitle{font:normal 30px Georgia,serif}
+#table p{margin:0;padding:9px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:6px;font-size:14px}
+#table b{color:var(--pine)}
+#yearpick{margin-top:18px}
+#export{background:var(--pine);color:var(--paper)}
+@media(max-width:1120px){
+#desk{grid-template-columns:1.4fr 1fr 1fr}.legend{gap:10px}
+#desk section:first-child .between{align-items:flex-start;flex-direction:column;gap:8px}
+#chart{margin-top:6px;height:113px}
+}
+@media(max-width:850px){
+#desk{grid-template-columns:1fr 1fr;gap:24px}
+#desk section:first-child{grid-column:1/-1}
+#desk section+section{padding-left:0;border:0}
+#desk section:first-child .between{align-items:center;flex-direction:row}
+#chart{height:120px}
+footer{gap:14px;flex-wrap:wrap;padding-block:11px}
+nav{gap:6px}nav button{padding:10px}
+#live p{font-size:13px}
+}
+@media(max-width:650px){
+.brand{font-size:clamp(18px,5vw,26px);gap:6px}.brand svg{width:27px}
+nav button span{display:none}
+header{height:64px}
+.hero{height:clamp(326px,44svh,390px)}
+#live{top:6%}#phase{font-size:36px}#orbit{width:108px;top:3%}
+#live p{font-size:12px}.tag{font-size:10px}
+#scrub{order:5;flex-basis:100%;height:17px}
+#year{font-size:12px;letter-spacing:0}
+footer{justify-content:space-between;gap:8px}
+footer button{font-size:13px;padding:9px 11px}
+#finish{min-width:0}#speed{width:42px}#play{width:38px;height:38px}
+#desk{gap:22px 18px;padding-block:22px}
+#desk section:first-child .between{flex-wrap:wrap}
+h2{font-size:22px}label{font-size:13px;flex-wrap:wrap;gap:2px}
+#desk p{font-size:12px}output{font-size:13px}
+#water{font-size:12px;padding:10px 6px;gap:5px}
+#stats{font-size:12px}
+#archive{grid-template-columns:1fr;gap:8px}#wood{max-width:250px;margin:auto}
+dialog{padding:20px}dialog h2{font-size:26px}.actions{gap:6px}
+}
+@media(max-width:370px){.brand svg{display:none}#desk{grid-template-columns:1fr}#desk section:first-child .between{align-items:flex-start;flex-direction:column}}
+</style>
+<header>
+<div class="brand"><svg viewBox="0 0 40 42" aria-hidden="true"><circle cx="20" cy="17" r="15"/><path d="M20 39V11M10 13l10 10 10-10M10 37Q20 32 30 37M13 40Q20 36 27 40"/><circle cx="20" cy="10" r="2" fill="currentColor"/></svg><div>The Orchard <em>at Perihelion</em></div></div>
+<nav><button id="notes" aria-label="Field notes" title="Field notes"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5V20Q7 18 12 21Q17 18 22 20V5Q16 3 12 6V21"/></svg><span>Field notes</span></button>
+<button id="rings" aria-label="Tree rings" title="Tree rings"><svg viewBox="0 0 24 24"><path d="M2 13Q2 2 13 2Q23 3 22 14Q21 22 11 22Q2 21 2 13ZM6 13Q5 7 12 6Q19 6 18 13Q17 19 11 18Q6 18 6 13ZM10 12Q10 10 12 10Q15 10 14 13Q11 16 10 12"/></svg><span>Tree rings</span></button></nav>
+</header>
+<div class="hero">
+<canvas id="land" aria-label="An orchard overlooking a mountain lake as the seasons change"></canvas>
+<div id="live"><div class="tag" id="date"></div><h1 id="phase"></h1><p id="readout"></p></div>
+<canvas id="orbit" width="440" height="270" aria-label="The planet's current position around its star"></canvas>
+</div>
+<footer>
+<button id="play" aria-label="Play"></button>
+<button id="speed" title="Playback speed">1×</button>
+<output id="year"></output>
+<input type="range" id="scrub" min="0" max="359" aria-label="Day of year">
+<button id="finish">Finish year</button>
+</footer>
+<div id="desk">
+<section><div class="between"><h2>Seasonal record</h2><div class="legend"><span>Sunlight</span><span>Soil heat</span></div></div>
+<canvas id="chart" aria-label="Sunlight and soil temperature throughout the year"></canvas>
+<p id="lagtext"></p></section>
+<section><h2>Planet</h2>
+<label for="ecc">Eccentricity <output id="ev"></output></label>
+<input id="ecc" type="range" min="0" max="50" value="32">
+<label for="lag">Soil response <output id="lv"></output></label>
+<input id="lag" type="range" min="4" max="90" value="36">
+<p>Changes recalculate this year.</p>
+</section>
+<section><h2>Orchard</h2>
+<label for="wet">Soil moisture <output id="wv"></output></label>
+<meter min="0" max="1" id="wet"></meter>
+<button id="water"><svg viewBox="0 0 24 24"><path d="M12 2Q5 11 5 15a7 7 0 0 0 14 0Q19 11 12 2ZM8 15Q8 18 11 19"/></svg><span></span></button>
+<div class="between" id="stats"></div>
+</section>
+</div>
+<dialog id="guide"><div class="between"><h2>Field notes</h2><button aria-label="Close" onclick="this.closest('dialog').close()">✕</button></div>
+<p>This orchard lives on a planet with no axial tilt. Its 360-day year begins at the far end of its orbit. On day 181 it passes closest to its star, at <b>perihelion</b>.</p>
+<p><b>Try the long summer.</b> Press play. When the soil begins to dry, water the trees. You have three doses per year. Each adds up to 38 percentage points of moisture. Scrub back to a watering day to undo it. Small drops on the chart mark those days.</p>
+<p><b>Read the rings.</b> Finish a year and start the next to seal its ring. Each band records one year of growth. Open Tree rings to tap a band or save the cross-section. The current year stays editable until you start another one. Choose Save orchard in Tree rings to download a standalone copy you can reopen at this day. Reloading returns to the saved state.</p>
+<p><b>Experiment.</b> Set eccentricity to zero for a circle. Increase it to bring the planet closer to the star each summer. A longer soil response smooths and delays the temperature peak. The chart scales each curve separately to compare timing. Faint lines show the rest of the year.</p>
+<p>Soil moisture carries into the next year, as does soil temperature. Each year’s harvest counts whole fruit. The orbit follows Kepler’s equation and sunlight follows the inverse-square law. Soil heat relaxes toward a simplified radiative equilibrium. Water balance, growth and harvest are fictional. The landscape shows seasonal conditions in a fixed view of the valley.</p>
+</dialog>
+<dialog id="book">
+<div class="between"><h2>Tree rings</h2><button aria-label="Close" onclick="this.closest('dialog').close()">✕</button></div>
+<div id="archive">
+<canvas id="wood" width="900" height="900" aria-label="Cross-section of the orchard’s oldest tree"></canvas>
+<div><div id="woodtitle"></div><div id="table"></div><input type="range" id="yearpick" aria-label="Inspect year" min="0"></div>
+</div>
+<div class="between"><button id="save">Save orchard ↓</button><button id="export">Save print ↓</button></div>
+</dialog>
+<script id="seed" type="application/json">null</script>
+<script>
+// One model year is 360 days. Eccentric anomaly starts at aphelion.
+// r is in units of the semi-major axis, flux in circular-orbit units.
+const year=360, tau=2*Math.PI;
+const clamp=(n,a=0,b=1)=>Math.max(a,Math.min(b,n));
+function orbit(day,e){
+ const M=Math.PI+tau*day/year;
+ let E=M;
+ for(let k=0;k<7;k++) E-=(E-e*Math.sin(E)-M)/(1-e*Math.cos(E));
+ const r=1-e*Math.cos(E);
+ return {x:Math.cos(E)-e,y:Math.sqrt(1-e*e)*Math.sin(E),flux:1/(r*r),r}
+}
+function season(e,lag,water,previous){
+ const orbitData=Array.from({length:year},(_,i)=>orbit(i,e));
+ // A toy radiative equilibrium and a first-order thermal reservoir.
+ let temp=previous?.temp??10;
+ const heat=f=>temp+=(270*f**.25-260-temp)*(1-Math.exp(-1/lag));
+ if(!previous)for(let k=0;k<3;k++)for(let o of orbitData)heat(o.flux);
+ let wet=previous?.wet??1,wood=0,crop=0,warmth=0,days=[],peak=0;
+ for(let day=0;day<year;day++){
+  let o=orbitData[day];
+  heat(o.flux);
+  if(water.includes(day))wet=Math.min(1,wet+.38);
+  // Cool days replenish the soil. Hot bright days drain it.
+  wet=clamp(wet+.0085-.005*o.flux-.00039*Math.max(temp,0));
+  let suitable=clamp((temp-1)/13)*clamp((58-temp)/31);
+  let growth=suitable*(.14+.86*clamp(wet/.55));
+  let leafy=clamp((temp+3)/12);
+  warmth+=suitable;
+  wood+=.021*growth;
+  if(warmth>17)crop+=growth*.85;
+  let phase=leafy<.2?'Dormant':warmth<5?'Bud break':warmth<26?'In bloom':temp<8?'Leaf fall':wet<.18?'Water stress':temp>42?'Heat stress':warmth>68?'Ripening':'Fruit set';
+  if(day&&temp>days[peak].temp)peak=day;
+  days.push({...o,temp,wet,wood,crop,phase,leafy,warmth});
+ }
+ return {days,peak,e,lag,water:[...water],last:days[year-1]}
+}
+const $=id=>document.getElementById(id);
+const random=seed=>()=>{seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296};
+function blend(a,b,t){
+ let value='#';
+ for(let i=1;i<=5;i+=2)value+=Math.round(parseInt(a.slice(i,i+2),16)*(1-t)+parseInt(b.slice(i,i+2),16)*t).toString(16).padStart(2,'0');
+ return value
+}
+function landscape(d){
+ const canvas=$('land'),c=canvas.getContext('2d');
+ let w=Math.max(250,Math.round(canvas.clientWidth/2)),h=Math.round(canvas.clientHeight/2);
+ if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+ let narrow=w/h<1.9;
+ let rand=random(219),cold=clamp((5-d.temp)/19),hot=clamp((d.temp-30)/24),dry=clamp((.55-d.wet)*1.7);
+ const {sin,cos,floor}=Math;
+ function rect(x,y,a,b,color){
+  c.fillStyle=color;c.fillRect(floor(x),floor(y),Math.ceil(a),Math.ceil(b))
+ }
+ function disk(x,y,r,color){
+  for(let i=-floor(r);i<=r;i++){
+   let a=Math.round(Math.sqrt(r*r-i*i));
+   rect(x-a,y+i,2*a+1,1,color)
+  }
+ }
+ function line(x,y,u,v,width,color){
+  let n=Math.max(1,Math.ceil(Math.hypot(u-x,v-y)));
+  for(let i=0;i<=n;i++)rect(x+(u-x)*i/n,y+(v-y)*i/n,width,width,color)
+ }
+ function grad(y,a,colors){
+  let g=c.createLinearGradient(0,y,0,y+a);
+  colors.forEach((color,j)=>g.addColorStop(j/(colors.length-1),color));rect(0,y,w,a,g)
+ }
+ const water=floor(h*.68),sx=floor(w*(narrow?.32:.388)),sy=floor(h*(.46+cold*.11-hot*.06));
+ const star=h*clamp(.072/d.r,.041,.138);
+ const sky=['#143448','#346575','#c18b81','#ffa275','#ffe19f'].map((v,i)=>blend(blend(v,['#14283e','#355b75','#7396ac','#bdd4db','#ffe1be'][i],cold),['#382e49','#a45856','#ee805b','#ffb356','#ffe29d'][i],hot));
+ grad(0,water+1,sky);
+ for(let j=0;j<w*.36;j++){
+  let x=rand()*w,y=rand()*h*.37,a=rand();
+  rect(x,y,1,1,'#fffada9a');
+  if(a>.94){rect(x-1,y,3,1,'#fff6d2a8');rect(x,y-1,1,3,'#fff7d287')}
+ }
+ for(let j=7;j>1;j--)disk(sx,sy,star*(1+j*.49),'#ffce8820');
+ disk(sx,sy,star+1,'#ffdf94');disk(sx,sy,star,'#fff5c4');
+ for(let n=0;n<32;n++){
+  let x=rand()*w,y=h*(.19+rand()*.37),s=h*(.018+.07*rand());
+  if(x<w*.29&&y<h*.38)continue;
+  for(let k=0;k<10;k++){
+   let b=rand()*s*.53;
+   rect(x+rand()*s*3,y-b,s*(.5+2*rand()),b+1,k<6?'#f5ac892a':'#ffd9a244')
+  }
+  rect(x,y,s*4,1,'#ffe5b974')
+ }
+ // Layered ridgelines with sharp snow fields and dark slopes.
+ for(let j=0;j<3;j++){
+  let rough=0;
+  const dark=['#76677b','#494f69','#254756'][j],light=['#ce9592','#a3767b','#52606a'][j];
+  for(let x=0;x<w;x++){
+   rough=rough*.89+rand()-.52;
+   let k=x/h+j*1.7,low=1-.67*Math.exp(-(((x-sx)/h)**2)*13);
+   let summit=h*(.115+.049*sin(k*8)+.022*sin(k*25)+.015*cos(k*41)+.037*cos(k*12))*(1-j*.27)*low;
+   let top=floor(water-summit+rough*1.6);
+   let side=sin(k*27)+sin(k*51)>.4;
+   rect(x,top,1,water-top,blend(side?light:dark,'#abc6d2',cold*.35));
+   if(j===0&&top<water-h*.115){
+    rect(x,top,1,(water-h*.115-top)*(.2+.7*rand()),side?'#ffdeb4':'#dcb2ae')
+   }
+   if(j===2){let a=rand()*h*.027;rect(x,top-a,1,a+1,'#264351')}
+  }
+ }
+ grad(water,h-water,[blend('#fcb57c','#b4ced7',cold),'#3a6972','#183e46']);
+ for(let i=0;i<w*2;i++){
+  let x=rand()*w,t=rand(),y=water+t*h*.24;
+  rect(x,y,rand()*h*.063,1,Math.abs(x-sx)<star*(1+rand()*2)?'#fff3b6':rand()<.47?'#d5c39b78':'#3e53597d')
+ }
+ function pine(x,y,s,color){
+  rect(x,y-s,1,s,color);
+  for(let t=0;t<s;t+=1){
+   let k=Math.max(0,(t%s*.16+rand()*1.4)-1);
+   rect(x-k,y-s+t,2*k+1,1,color)
+  }
+ }
+ for(let j=0;j<2;j++)for(let x=0;x<w;x++){
+  let t=Math.min(1,Math.abs((x-sx)/w)*3.8);
+  let y=h*(.85-t*.16+j*.06)+4*sin(x*.041)+2*cos(x*.067);
+  rect(x,y,1,h-y,j?'#173c40':'#295155');
+  let chance=rand(),height=rand();
+  if(chance<.37&&t>.41)pine(x,y,(.035+height**2*.16)*h*t*clamp((t-.41)*6),j?'#173c40':'#295155')
+ }
+ let earth=x=>h*(.839+.038*cos(x*.014)+.018*sin(x*.033));
+ let meadow=['#152e30','#214234','#496841','#94a04d','#e4bb56'].map((v,i)=>blend(blend(v,['#222f29','#5a4a27','#967030','#c58a3b','#f6b345'][i],dry),['#4c7181','#81a0ad','#b3c8cd','#dce2db','#fff4d5'][i],cold));
+ for(let x=0;x<w;x++){
+  let y=earth(x);
+  rect(x,y,1,h-y,meadow[0]);
+  for(let i=0;i<4;i++)rect(x,y,1,h*(.106-i*.025)+rand()*4,meadow[i+1])
+ }
+ for(let i=0;i<w*2;i++){
+  let x=rand()*w,y=earth(x)+rand()*h*.2;
+  rect(x,y,rand()*7+1,1,meadow[floor(rand()*4)])
+ }
+ // Each branch has a fixed seed so the same tree persists through winter.
+ function tree(x,y,size,seed){
+  let r=random(seed),twigs=[];
+  let bark='#291f28';
+  function branch(a,b,L,ang,depth,width){
+   let u=a+cos(ang)*L,v=b+sin(ang)*L;
+   let m=a+(u-a)*.45+r()*width,p=b+(v-b)*.45;
+   line(a,b,m,p,width,bark);line(m,p,u,v,width*.85,bark);
+   if(width>2){line(a,b,m,p,1,'#955034');line(m,p,u,v,1,'#a75b37')}
+   if(depth<=1)twigs.push([u,v,.068+r()*.095]);
+   if(depth>0){
+    branch(u,v,L*(.61+r()*.19),ang-.29-r()*.59,depth-1,width*.66);
+    branch(u,v,L*(.65+r()*.15),ang+.24+r()*.54,depth-1,width*.64)
+   }
+  }
+  rect(x-size*.25,y,size*.54,2,'#142c2d95');
+  branch(x,y,size*.35,-1.61,4,size*.061);
+  branch(x,y,size*.24,-1.76,4,size*.045);
+  branch(x,y,size*.27,-1.43,4,size*.046);
+  let bloom=clamp(Math.min((d.warmth-1)/5,(35-d.warmth)/12));
+  let fall=d.warmth>40?clamp((16-d.temp)/12):0;
+  const leaves=['#283831','#365434','#62803a','#99ac47','#d7cf64'].map((v,i)=>{
+   let base=blend(v,['#4c2830','#82362f','#b44f28','#ea762d','#ffb847'][i],Math.max(fall,hot*.65,dry*.7));
+   return blend(base,['#632e3d','#a54250','#d6605a','#ff9174','#ffd5a4'][i],bloom)
+  });
+  twigs.sort((a,b)=>b[1]-a[1]);
+  for(let [u,v,s] of twigs){
+   let stable=r();
+   if(stable>d.leafy){if(cold>.3)rect(u-2,v-1,4,1,'#e0e2d9');continue}
+   let brush=random(50+floor(stable*67001)),rad=size*s*(.66+d.leafy*.34);
+   disk(u,v,rad*.73,leaves[0]);
+   for(let k=0;k<23;k++){
+    let angle=brush()*tau,xx=cos(angle)*brush(),yy=sin(angle)*brush();
+    let light=clamp(.43-.28*xx-.39*yy+brush()*.34-.17);
+    let a=u+rad*xx,b=v+rad*yy*.79;
+    disk(a,b,rad*(.12+.23*brush()),leaves[Math.min(4,floor(light*5))]);
+    rect(a-1,b-1,2,1,leaves[Math.min(4,1+floor(light*5))])
+   }
+  }
+  for(let [u,v] of twigs){
+   if(d.warmth>26&&d.leafy>.6&&r()<Math.min(.85,d.crop/65)){
+    disk(u,v+3,Math.max(1,size*.015),'#ee4f25');rect(u-1,v+2,1,1,'#ffe283')
+   }
+  }
+ }
+ let scale=1+Math.min(.18,records.length*.018);
+ let trees=narrow?[[.09,.29],[.93,.32],[.51,.27],[.73,.48]]:[[.022,.38],[.176,.24],[.957,.37],[.852,.26],[.534,.285],[.688,.55]];
+ trees.forEach(([t,s],i)=>tree(w*t,earth(w*t)+h*.034,h*s*scale,733+i*122));
+ for(let i=0;i<w*.74;i++){
+  let x=rand()*w,y=earth(x)+h*(.05+rand()*.16),s=rand()*7;
+  rect(x,y-s,1,s,meadow[2]);rect(x+1,y-s*.55,1,2,meadow[3]);
+  if(rand()>.58)rect(x-1,y-s-1,2+rand()*1.4,2,cold>.5?'#eef4ee':rand()>.55?'#ffe490':'#ed8b69')
+ }
+ if(cold>.35)for(let i=0;i<w*.8;i++)rect(rand()*w,rand()*h,1,1,'#fffdf9c9')
+}
+let records=[],water=[],current,day=149,playing=false,speed=1,timer,sections=[];
+function slider(id){let s=$(id);s.style.setProperty('--pct',100*(s.value-s.min)/(s.max-s.min||1)+'%')}
+function recalc(){
+ current=season(+$('ecc').value/100,+$('lag').value,water,records.at(-1)?.last);
+ show()
+}
+function dot(c,x,y,r,color){
+ c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,tau);c.fill()
+}
+function planet(d){
+ let c=$('orbit').getContext('2d'),e=current.e;
+ c.clearRect(0,0,440,270);
+ c.save();c.translate(220,135);c.rotate(-.21);c.scale(1,.57);
+ c.beginPath();c.ellipse(0,0,181,181*Math.sqrt(1-e*e),0,0,tau);
+ c.lineWidth=3;c.strokeStyle='#f9f5dc9c';c.stroke();c.restore();
+ function body(x,y,r,col){
+  c.save();c.translate(220,135);c.rotate(-.21);c.shadowColor=col;c.shadowBlur=21;
+  dot(c,x*181,-y*181*.57,r,col);c.restore()
+ }
+ body(e,0,16,'#ffcf72');body(d.x+e,d.y,10,'#f1fff2')
+}
+function graph(){
+ let el=$('chart'),w=el.clientWidth,h=el.clientHeight;
+ el.width=w*2;el.height=h*2;
+ let c=el.getContext('2d');c.scale(2,2);let X=i=>9+i/359*(w-18);
+ c.font='11px monospace';c.fillStyle='#596b61';c.textAlign='center';
+ for(let i of [0,90,180,270,359]){
+  let x=X(i);c.fillStyle='#d7d8cc';c.fillRect(x,6,1,h-31);
+  c.fillStyle='#506258';c.fillText(i===180&&current.e?'Perihelion':i+1,clamp(x,13,w-13),h-4)
+ }
+ c.fillStyle='#1d473d';c.fillRect(X(day),4,1,h-27);
+ for(let [key,color] of [['flux','#b4492c'],['temp','#36665c']]){
+  let data=current.days.map(d=>d[key]),min=Math.min(...data),max=Math.max(...data);
+  let Y=v=>max-min<.001?(key==='flux'?.38:.56)*h:h-28-(v-min)/(max-min)*(h-39);
+  c.lineWidth=2.4;c.strokeStyle=color;
+  for(let [start,end,alpha] of [[day,359,.4],[0,day,1]]){
+   c.globalAlpha=alpha;c.beginPath();
+   for(let i=start;i<=end;i++)c.lineTo(X(i),Y(data[i]));
+   c.stroke()
+  }
+  c.globalAlpha=1;dot(c,X(day),Y(data[day]),5,'#f6f3e7');dot(c,X(day),Y(data[day]),3.5,color)
+ }
+ for(let i of water){let x=X(i);dot(c,x,h-22,3,'#246088');c.fillStyle='#246088';c.beginPath();c.moveTo(x-3,h-23);c.lineTo(x,h-29);c.lineTo(x+3,h-23);c.fill()}
+}
+function show(){
+ let d=current.days[day],n=records.length+1;
+ $('date').textContent='Year '+String(n).padStart(2,'0')+'  /  '+(day===359?'Year end':!current.e?'Circular orbit':day<180?'Inbound':day===180?'Perihelion':'Outbound');
+ $('phase').textContent=day===359?'Harvest':d.phase;
+ $('readout').textContent=d.temp.toFixed(1)+' °C soil  ·  '+d.flux.toFixed(2)+'× sunlight';
+ $('year').textContent='Day '+String(day+1).padStart(3,'0')+' / 360';
+ $('finish').textContent=day===359?'Next year →':'Finish year';
+ $('scrub').value=day;
+ for(let id of ['ecc','lag','scrub'])slider(id);
+ $('lv').textContent=current.lag+' days';$('ev').textContent=current.e.toFixed(2);
+ $('wet').value=d.wet;$('wv').textContent=Math.round(100*d.wet)+'%';
+ $('stats').innerHTML='<span>'+Math.floor(d.crop)+' fruit</span><span>+'+d.wood.toFixed(2)+' mm</span>';
+ let used=water.includes(day);
+ $('water').disabled=!used&&water.length===3;
+ $('water').querySelector('span').textContent=used?'Undo watering':'Water · '+(3-water.length)+' left';
+ let delta=current.peak-180;
+ $('lagtext').textContent=current.e===0?'Circular orbit. Sunlight stays constant.':'Soil peaks on day '+(current.peak+1)+', '+Math.abs(delta)+' days '+(delta>=0?'after':'before')+' perihelion.';
+ landscape(d);planet(d);graph()
+}
+function play(on){
+ clearTimeout(timer);playing=on;
+ $('play').setAttribute('aria-label',on?'Pause':day===359?'Replay':'Play');
+ $('play').innerHTML='<svg viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><path d="'+(on?'M5 4h5v16H5zM14 4h5v16h-5z':'M6 3l15 9-15 9z')+'"/></svg>';
+ if(on){
+  if(day===359){day=0;show()}
+  timer=setTimeout(function step(){
+   day=Math.min(359,day+speed);show();
+   if(day===359)play(false);else timer=setTimeout(step,88)
+  },88)
+ }
+}
+$('play').onclick=()=>play(!playing);
+$('speed').onclick=()=>{speed=speed===8?1:speed*2;$('speed').textContent=speed+'×'};
+$('scrub').oninput=e=>{day=+e.target.value;play(false);show()};
+$('finish').onclick=()=>{
+ if(day===359){records.push(current);water=[];day=0;recalc()}
+ else {day=359;show()}
+ play(false)
+};
+$('water').onclick=()=>{
+ play(false);
+ if(water.includes(day))water=water.filter(i=>i!==day);
+ else if(water.length<3)water.push(day);
+ recalc()
+};
+$('ecc').oninput=$('lag').oninput=()=>{play(false);recalc()};
+$('notes').onclick=()=>{play(false);$('guide').showModal()};
+function archive(){
+ return [...records,{...current,last:current.days[day]}]
+}
+// Integrate each year's wood increment radially. All boundaries share the
+// same angular distortion, so even the narrow rings remain nested.
+function warp(a){return 1+.031*Math.sin(a*3)+.02*Math.cos(a*5)+.008*Math.sin(a*13)+.004*Math.sin(31*a)+.002*Math.sin(79*a)}
+function cross(c,selected){
+ const rows=archive(),total=rows.reduce((t,r)=>t+r.last.wood,0);
+ let R=385,core=27,rand=random(91),radius=core;sections=[];
+ function band(r,col,width=0){
+  c.beginPath();
+  for(let j=0;j<=600;j++){
+   let a=j/600*tau,t=warp(a)*r;
+   c.lineTo(450+t*Math.cos(a),450+t*Math.sin(a))
+  }
+  c.closePath();
+  if(width){c.lineWidth=width;c.strokeStyle=col;c.stroke()}else{c.fillStyle=col;c.fill()}
+ }
+ c.fillStyle='#f6f3e7';c.fillRect(0,0,900,900);
+ for(let row of rows){
+  radius+=total?(R-core)*row.last.wood/total:0;sections.push(radius)
+ }
+ if(!total){band(core,'#b7733f');dot(c,450,450,9,'#623c2a');return}
+ band(R+24,'#5b3729');
+ for(let j=0;j<16;j++)band(R+23-j*1.5,j%3?'#31170d7f':'#9d7353',1.5);
+ for(let i=rows.length-1;i>=0;i--){
+  let outer=sections[i],inner=i?sections[i-1]:core,w=outer-inner;
+  if(w<.001)continue;
+  band(outer,'#75371f');
+  for(let q=0;q<1;q+=Math.min(.25,1.4/w)){
+   let col=blend('#9c4c2a','#e9bf7d',clamp(Math.sqrt(q)*1.6+.12*rand()));
+   band(outer-w*q,col,Math.min(1.65,w))
+  }
+  band(outer,'#69391d',Math.min(3,w*.14))
+ }
+ band(core,'#b7733f');dot(c,450,450,9,'#623c2a');
+ for(let i=0;i<12000;i++){
+  let a=tau*rand(),t=Math.sqrt(rand())*R*warp(a);
+  dot(c,450+Math.cos(a)*t,450+Math.sin(a)*t,.4+rand()*1.25,'#54210837')
+ }
+ for(let i=0;i<280;i++){
+  let a=tau*rand(),t=(core+rand()*240)*warp(a);
+  c.beginPath();c.moveTo(450+t*Math.cos(a),450+t*Math.sin(a));
+  t=R*warp(a);c.lineTo(450+t*Math.cos(a+.002),450+t*Math.sin(a+.002));c.strokeStyle='#ffebbb42';c.lineWidth=rand()*2;c.stroke()
+ }
+ if(selected>=0){
+  let a=selected?sections[selected-1]:core,b=sections[selected];
+  band(a,'#fff2b8',3);band(b,'#fff2b8',3);
+  dot(c,450+(a+b)/2*warp(0),450,12,'#163f32')
+ }
+}
+function inspect(i){
+ let r=archive()[i];
+ $('yearpick').value=i;slider('yearpick');$('yearpick').disabled=!records.length;
+ $('woodtitle').textContent='Year '+(i+1)+(i===records.length&&day<359?' so far':'');
+ $('table').innerHTML=[['Radial growth',r.last.wood.toFixed(2)+' mm'],['Fruit',Math.floor(r.last.crop)],['Waterings',r.water.filter(j=>i!==records.length||j<=day).length],['Eccentricity',r.e.toFixed(2)],['Soil response',r.lag+' days'],['Peak heat',r.e?'Day '+(r.peak+1):'Steady sunlight']].map(([k,v])=>'<p>'+k+'<b>'+v+'</b></p>').join('');
+
+ cross($('wood').getContext('2d'),i)
+}
+$('rings').onclick=()=>{
+ play(false);$('book').showModal();$('yearpick').max=records.length;inspect(records.length)
+};
+$('yearpick').oninput=e=>inspect(+e.target.value);
+$('wood').onclick=e=>{
+ let r=$('wood').getBoundingClientRect(),x=(e.clientX-r.left)/r.width*900-450,y=(e.clientY-r.top)/r.height*900-450;
+ let t=Math.hypot(x,y)/warp(Math.atan2(y,x));
+ let i=sections.findIndex(v=>v>=t);if(i>=0)inspect(i)
+};
+$('export').onclick=()=>{
+ const img=document.createElement('canvas');img.width=1600;img.height=1860;
+ let c=img.getContext('2d');c.fillStyle='#f6f3e7';c.fillRect(0,0,1600,1860);
+ c.fillStyle='#132f2c';c.font='68px Georgia';c.textAlign='center';c.fillText('The Orchard at Perihelion',800,132);
+ c.font='26px monospace';c.fillText('YEAR '+(records.length+1)+'   /   DAY '+(day+1),800,205);
+ c.save();c.translate(80,230);c.scale(1.6,1.6);cross(c,-1);c.restore();
+ const rows=archive();
+ c.font='32px Georgia';c.fillText(rows.reduce((t,r)=>t+r.last.wood,0).toFixed(2)+' mm of growth      ·      '+rows.reduce((t,r)=>t+Math.floor(r.last.crop),0)+' fruit grown',800,1740);
+ let a=document.createElement('a');a.download='Orchard-Year-'+rows.length+'.png';a.href=img.toDataURL();a.click()
+};
+// A snapshot holds only the parameters and the irrigation dates. Replaying
+// the model reconstructs every ring without needing a server or local storage.
+$('save').onclick=()=>{
+ const data={day,years:[...records,current].map(r=>[r.e,r.lag,r.water])};
+ const copy=document.documentElement.cloneNode(true);
+ copy.querySelector('#seed').textContent=JSON.stringify(data);
+ copy.querySelectorAll('dialog').forEach(d=>d.removeAttribute('open'));
+ const blob=new Blob(['<!doctype html>\n',copy.outerHTML],{type:'text/html'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='Orchard-Y'+data.years.length+'-D'+(day+1)+'.html';a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),5000)
+};
+const saved=JSON.parse($('seed').textContent);
+if(saved){
+ day=saved.day;
+ for(let [e,lag,dates] of saved.years){
+  records.push(season(e,lag,dates,records.at(-1)?.last))
+ }
+ let latest=records.pop();
+ $('ecc').value=Math.round(latest.e*100);$('lag').value=latest.lag;water=latest.water;
+}
+window.onresize=show;
+recalc();play(false)
+</script></html>

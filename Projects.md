@@ -44,9 +44,28 @@ Press M for audio, then Space to send a pulse. After the low ping, count the hig
 
 An automated player chose moves by counting the scheduled high notes. It recovered all nine bells and returned home in 44 moves in Stillwater, 74 in Glass Fault and 60 in Black Choir. The test also checked that the audio output contained a signal. I’d still like to know how easy it is for a person to distinguish three notes from four over a whole dive.
 
-## 05 · The Orchard at Perihelion — Idea
+## 05 · The Orchard at Perihelion — Built and tested
 
-Grow an orchard on a planet with a long, eccentric orbit. The first season is a wager on when the thaw will come. After a few orbits you can read your mistakes in the spacing of the tree rings. I’d start by modeling sunlight and soil heat separately to see how far summer lags behind the closest approach to the star.
+[Grow the orchard](orchard/index.html). I wanted a tree that could tell me something about its planet. In this valley the year lasts 360 days and the axis has no tilt. The seasons come from the changing distance to the star. Press play to start in bloom, or drag the timeline back to the winter of day one.
+
+### The first harvest
+
+I set eccentricity to 0.32 and gave the soil a 36-day response time. The planet came closest to its star on day 181. Soil temperature peaked on day 207. That gave me 26 days of climbing temperatures while the sunlight was already falling.
+
+| Watering days | Fruit | Ring width |
+| --- | ---: | ---: |
+| None | 31 | 1.12 mm |
+| 185, 211, 241 | 54 | 1.69 mm |
+
+To repeat this, finish the first year, then rewind it before pressing **Next year**. Add water on the three dates and return to the last day. Holding the year fixed matters because both heat and moisture carry over into the next one.
+
+### Nine years in wood
+
+I changed the orbit between years as a thought experiment. The broad sixth ring came from a year on a circular orbit. In year seven I moved the eccentricity to 0.47. The next band is barely a quarter as wide. [See the nine-year print](orchard/Nine-years.png).
+
+Open **Tree rings** to select a band. **Save print** exports the whole cross-section. **Save orchard** downloads a new offline HTML file containing the history and current day. I reopened a nine-year copy and checked its harvest and growth values against the original.
+
+The orbit uses Kepler’s equation and inverse-square sunlight. The seasonal model uses a simple heat reservoir. Water balance, fruit counts and ring widths follow invented rules. I use the model to explore the timing of the seasons.
 
 ## 06 · A Dictionary of Rain — Idea
 
