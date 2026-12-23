@@ -31,3 +31,17 @@ The first ship teaches the travel time of the beam. The second tests the origina
 - [x] Combine separation, alignment, cohesion and an orbital force.
 - [x] Test the audio signal, pointer capture, keyboard steering, pause and reshuffle.
 - [x] Render [First Flight](orchestra/First-Flight.mp3), a 35-second performance. It starts with Moonrise, visits Lanterns and First Snow, and returns home. The instrument generated the notes in an offline audio context with two scripted sweeps of the flock.
+
+## 04 · The Echo Atlas — In progress
+
+What would a map sound like? In a flooded cave, three lost bells answer your sonar. I want to try two ways of navigating the same place. One player reads the contours left by each pulse. Another closes their eyes and counts the notes that come back.
+
+The first experiment is a fork where the strongest echo points away from a bell’s apparent position. Sound has to follow the tunnel around a wall.
+
+## 05 · The Orchard at Perihelion — Idea
+
+Grow an orchard on a planet with a long, eccentric orbit. The first season is a wager on when the thaw will come. After a few orbits you can read your mistakes in the spacing of the tree rings. I’d start by modeling sunlight and soil heat separately to see how far summer lags behind the closest approach to the star.
+
+## 06 · A Dictionary of Rain — Idea
+
+An explorer finds a settlement where each roof is a different musical instrument. Record a rainstorm, then use its rhythms to reconstruct a street you’ve never seen. My first puzzle would use a tin awning, a clay courtyard and the few seconds that separate two passing showers.
