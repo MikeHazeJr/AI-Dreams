@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Last Lighthouse</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--amber:#ffd490;--dim:#9cb1c4;--line:#344252;--blue:#91e6e6}
+body{margin:0;background:#08101b;color:#f4f2eb;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1600px;margin:auto}
+header,.flex,nav,.bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{position:absolute;top:0;width:100%;padding:25px 5%;z-index:2;background:linear-gradient(#04081599,transparent)}
+h1,h2,h3,p{margin:0}
+h1,h2{font:normal clamp(24px,3vw,46px) Georgia,serif;letter-spacing:-.04em}
+h1{font-size:clamp(23px,2.2vw,36px)}
+h2{margin:8px 0 16px}
+small,.label,time,button,.gate{font:12px/1.35 monospace;letter-spacing:.09em;text-transform:uppercase}
+.label{color:var(--amber)}small,time{color:var(--dim)}
+button{color:inherit;border:1px solid #ffffff40;background:#050c1690;border-radius:6px;padding:12px 16px;cursor:pointer}
+button:enabled:hover{border-color:var(--amber);color:var(--amber)}
+button:disabled{cursor:default}
+#view{height:clamp(370px,51vh,720px);position:relative;overflow:hidden;border-bottom:1px solid #45536a}
+canvas,#gates{position:absolute;width:100%;height:100%;inset:0}
+.gate{width:44px;height:44px;position:absolute;transform:translate(-50%,-50%);border:1px solid #afefeeaa;border-radius:50%;font-size:17px;color:#cbfcff;box-shadow:0 0 16px #263868;display:grid;place-items:center;padding:0}
+.gate[aria-pressed=true]{background:var(--amber);color:#211815;border-color:#fff;box-shadow:0 0 22px #ffb4599c}
+.gate[aria-pressed=true]:hover{color:black}
+.gate:after{position:absolute;content:'';height:18px;width:1px;top:100%;background:currentColor}
+.gate[aria-pressed=true]:after{color:var(--amber)}
+.bar{position:absolute;bottom:0;width:100%;padding:18px 5%;background:linear-gradient(transparent,#070e1cd6)}
+#console{display:grid;grid-template-columns:1.25fr 1fr;gap:6%;padding:clamp(24px,4vh,60px) 5%}
+article{padding:14px 0;border-top:1px solid var(--line)}
+article p{margin-top:8px;color:#e1e9ef}
+article b{color:var(--blue);font:13px monospace;text-transform:uppercase;letter-spacing:.06em}
+aside{background:#101c2a;border:1px solid var(--line);padding:clamp(20px,2.4vw,40px);border-radius:12px;align-self:start}
+aside p{color:#c0d1df}
+#route{display:flex;align-items:center;justify-content:space-between;margin:20px 0;color:var(--blue);font:15px monospace}
+#route i{font-style:normal;color:var(--dim)}
+#send{width:100%;background:var(--amber);color:#25180f;font-weight:bold;padding:16px;margin-top:16px}
+#send:enabled:hover{background:#ffe6ba;color:black}
+#send:disabled{background:#27394b;color:#bbcad7;border-color:transparent}
+dialog{background:#101d2c;border:1px solid #647384;border-radius:10px;max-width:min(94vw,500px);padding:28px}
+dialog p{margin:16px 0;color:#cddbe6}
+dialog::backdrop{background:#030711c9}
+#status{display:flex;gap:7px}
+#status i{height:6px;width:26px;background:#65758a;border-radius:3px}
+#status i.ok{background:var(--blue)}
+#status i.current{background:var(--amber)}
+@media(max-width:760px){
+header{padding-top:17px}nav{gap:5px}header button{padding:9px;font-size:11px}
+#console{grid-template-columns:1fr;gap:12px;padding:22px 5%}#view{height:clamp(310px,42svh,450px)}
+.gate{width:39px;height:39px;font-size:15px}
+.label,small,time,article b{font-size:10px;letter-spacing:.04em}
+body{font-size:15px}#route{margin:12px 0}
+}
+@media(max-width:380px){header{flex-wrap:wrap;gap:5px}header button{padding:6px}h1{font-size:19px}.gate{width:34px;height:34px}}
+</style>
+<main>
+<div id="view">
+<canvas id="sea" aria-hidden="true"></canvas>
+<header><h1>The Last Lighthouse</h1><nav><button id="audio" aria-pressed="false">Sound off</button><button id="help">Guide</button></nav></header>
+<div id="gates" aria-label="Select a gate"></div>
+<div class="bar"><span id="watch" class="label"></span><span id="status"></span></div>
+</div>
+<div id="console">
+<section aria-live="polite"><div class="label" id="kind"></div><h2 id="ship"></h2><div id="log"></div></section>
+<aside><div class="flex"><span class="label" id="clock"></span><small id="delay"></small></div>
+<div id="route">A <i>→</i> B <i>→</i> C <i>→</i> D <i>→</i> E <i>→</i> A</div>
+<p id="task" aria-live="polite"></p>
+<button id="send"></button>
+</aside>
+</div>
+</main>
+<dialog id="manual"><h2>Keeper’s guide</h2>
+<p>Three ships are circling a flooded moon. Each gets one chance per orbit to follow your beam through the storm. Light the gate the ship will occupy when the beam arrives.</p>
+<p>Each ship moves one gate per minute unless it stops. Forward goes A → B → C → D → E → A. Reverse goes the other way.</p>
+<p>Trust the time a report was <b>sent</b>. Relays can deliver old news late. Add beam travel time to the station clock to find your target time.</p>
+<p>The clock waits for you. Select a gate in the sky, then send the beam. A miss lets you try the same passage again.</p>
+<button id="back">Back to station</button></dialog>
+<script>
+const $=id=>document.getElementById(id), letters='ABCDE';
+const rescues=[
+ {ship:'The Petrel',now:21*60+2,delay:1,at:21*60,start:1,dir:1,
+ messages:[['Petrel','21:00','21:02','“Passing B, forward one gate a minute. We’ve lost the stars. Can you get us home?”']],
+ hint:'Count the minutes from the report to beam arrival. Move forward that many gates, wrapping from E to A.',
+ reply:'“Light dead ahead. We can see the harbor wall. There are people on it with lanterns.”'},
+ {ship:'Evening Bell',now:21*60+17,delay:2,at:21*60+15,start:1,dir:-1,
+ messages:[['Bell · direct','21:15','21:16','“At B. Engines steady. One gate per minute in reverse.”'],['Bell · relay','21:13','21:17','“We’re at D. Carrying the last seedlings from the valley.”']],
+ hint:'The relay delivered an older report. Use the position sent at 21:15 and count backward through A to E.',
+ reply:'“Docked. A little water in the hold, but the apple trees made it.”'},
+ {ship:'North Window',now:21*60+59,delay:3,at:21*60+58,start:4,dir:1,hold:2,
+ messages:[['Window · relay','21:56','21:58','“At C. Moving one gate a minute. Our direction display is out.”'],['Window · direct','21:58','21:59','“Just reached E. Holding here for two minutes to cool the drive, then resuming the same course.”']],
+ hint:'C to E in two minutes tells you the direction. The ship stays at E until 22:00. Count only the minutes after that.',
+ reply:'“We see you. Tell the keeper to come down for supper. No one else is out here.”'}
+];
+let index=0,selected=-1,mode='aim',misses=0,audio,muted=true;
+const fmt=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+function answer(r){
+ const steps=r.now+r.delay-r.at-(r.hold||0);
+ return (r.start+r.dir*steps+50)%5
+}
+function tone(freq,duration=.8,when=0){
+ if(muted)return;
+ let s=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+when;
+ s.frequency.value=freq;s.connect(g).connect(audio.destination);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.085,t+.04);g.gain.exponentialRampToValueAtTime(.0001,t+duration);
+ s.start(t);s.stop(t+duration)
+}
+$('audio').onclick=()=>{
+ audio??=new AudioContext();audio.resume();muted=!muted;
+ $('audio').textContent=muted?'Sound off':'Sound on';$('audio').setAttribute('aria-pressed',!muted);tone(330)
+};
+$('help').onclick=()=>$('manual').showModal();
+$('back').onclick=()=>$('manual').close();
+for(let j=0;j<5;j++){
+ let gate=document.createElement('button');gate.className='gate';gate.textContent=letters[j];gate.setAttribute('aria-label','Gate '+letters[j]);
+ gate.onclick=()=>{selected=j;tone(240*2**(j/6),.4);render()};
+ $('gates').append(gate)
+}
+function render(){
+ let r=rescues[index],win=mode==='safe',retry=mode==='miss',end=mode==='end';
+ $('watch').textContent=end?'Watch complete':'Passage 0'+(index+1)+' / 03';
+ $('status').innerHTML=rescues.map((_,j)=>'<i class="'+(j<index||end||j===index&&win?'ok':j===index?'current':'')+'"></i>').join('');
+
+ $('kind').textContent=end?'Keeper’s log':win?'Safe in port':'Incoming radio';
+ $('ship').textContent=end?'All lights accounted for':r.ship;
+ $('log').innerHTML=(win?[[r.ship,fmt(r.now+r.delay),fmt(r.now+2*r.delay),r.reply]]:r.messages).map(([name,sent,received,line])=>
+ '<article><div class="flex"><b>'+name+'</b><time>Sent '+sent+' · In '+received+'</time></div><p>'+line+'</p></article>').join('');
+ if(end)$('log').innerHTML='<article>For the first time in thirty years, the keeper turns the lamp off before dawn. Across the water, three lights blink back.</article>';
+ $('clock').textContent=end?'Off duty':win?'Station '+fmt(r.now+2*r.delay):'Station '+fmt(r.now);
+ $('delay').textContent=end?'03 / 03':win?'Reply received':'Beam +'+r.delay+' min';
+ $('route').style.display=end?'none':'flex';
+ $('task').textContent=end?'Three ships home. '+(misses?misses+' missed beam'+(misses===1?'':'s')+' along the way.':'Every beam found its ship on the first try.'):
+ win?'Gate '+letters[selected]+' lit at '+fmt(r.now+r.delay)+'. '+(index===2?'The channel falls quiet.':'Another call is coming in.'):
+ retry?'No contact at '+letters[selected]+'. '+r.hint:
+ 'Which gate will '+r.ship.replace('The ','')+' reach at '+fmt(r.now+r.delay)+'? '+(index===0?'Each minute moves the ship one gate.':'Use the time each message was sent.');
+ $('send').disabled=mode==='aim'&&selected<0;
+ $('send').textContent=end?'Play again':win?index===2?'Finish watch':'Next passage':retry?'Try again':selected<0?'Select a gate above':'Light gate '+letters[selected];
+ Array.from($('gates').children).forEach((el,j)=>{el.disabled=mode!=='aim';el.hidden=end;el.style.display=end?'none':'grid';el.setAttribute('aria-pressed',selected===j)});
+ draw()
+}
+$('send').onclick=()=>{
+ if(mode==='aim'){
+  if(selected===answer(rescues[index])){mode='safe';[330,495,660].forEach((f,i)=>tone(f,1.4,i*.2))}
+  else{mode='miss';misses++;tone(147);tone(110,1,.25)}
+ }else{
+  if(mode==='end'){index=0;misses=0}
+  if(mode==='safe')index++;
+  if(index===3){mode='end';index=2}
+  else mode='aim';
+  selected=-1;tone(262)
+ }
+ render()
+};
+</script>
+<script>
+const sea=$('sea'),c=sea.getContext('2d');
+function draw(){
+ let w=sea.clientWidth,h=sea.clientHeight,d=Math.min(devicePixelRatio,2),seed=121;
+ const rand=()=> (seed=Math.imul(16807,seed)>>>0)/4294967296;
+ sea.width=w*d;sea.height=h*d;c.scale(d,d);
+ function box(x,y,a,b,color){c.fillStyle=color;c.fillRect(x,y,a,b)}
+ function gradient(y,z,...colors){
+  let g=c.createLinearGradient(0,y,0,z);
+  colors.forEach((color,i)=>g.addColorStop(i/(colors.length-1),color));return g
+ }
+ function disk(x,y,r,color){c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()}
+ function glow(x,y,r,color){
+  let g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(1,color.slice(0,7)+'00');disk(x,y,r,g)
+ }
+ function poly(points,color){
+  c.fillStyle=color;c.beginPath();points.forEach(([x,y])=>c.lineTo(x,y));c.closePath();c.fill()
+ }
+ let horizon=.76*h,moonX=w*.727,moonY=h*.405,m=Math.min(h*.208,w*.132);
+ box(0,0,w,horizon,gradient(0,horizon,'#050d22','#18264d','#4e4c82','#d17e8e','#ffd397'));
+ for(let j=0;j<w*h/540;j++){
+  let x=w*rand(),y=horizon*rand(),r=rand()**4;
+  disk(x,y,.36+1.07*r,'#dbf2ffac');if(r>.91)glow(x,y,7,'#bddaff80')
+ }
+ glow(moonX,moonY,2*m,'#efb09c6e');
+ disk(moonX,moonY,m,gradient(moonY-m,moonY+m,'#fff3be','#ffb48a','#d97e87'));
+ c.save();c.beginPath();c.arc(moonX,moonY,m,0,Math.PI*2);c.clip();
+ for(let i=0;i<180;i++){
+  let y=moonY-m+rand()*m*2;
+  box(moonX-m+rand()*m,y,rand()*2*m,rand()*4,'#ac52651d')
+ }
+ c.restore();
+ for(let i=0;i<160;i++){
+  let x=rand()*w,y=(.34+.4*rand())*h;
+  box(x,y,rand()*w*.22,1+rand()**4*5,'#412c5a33')
+ }
+ for(let layer=0;layer<3;layer++){
+  let u=rand()*6;
+  for(let x=0;x<w;x++){
+   u=u*.91+rand()*2-1;
+   let elev=(.065+.043*Math.sin(x*.021+layer*3)+.03*Math.sin(x*.046+layer)+.012*Math.sin(x*.14))*h*(1-layer*.25)+u;
+   box(x,horizon,1.1,-elev,['#6d4766','#393355','#192444'][layer])
+  }
+ }
+ box(0,horizon,w,h-horizon,gradient(horizon,h,'#9b607a','#263357','#081426','#070f1c'));
+ for(let j=0;j<w*3;j++){
+  let x=rand()*w,t=rand(),y=horizon+t*(h-horizon);
+  box(x,y,rand()*(6+32*t),1,Math.abs(x-moonX)<rand()*m*(1.05-t*.5)?'#ffd1a082':rand()>.5?'#a7d9ff24':'#0a132f61')
+ }
+ let X=w*.15,Y=h*.359,k=h/440;
+ let target;
+ [...$('gates').children].forEach((el,j)=>{
+  let x=w*(.31+j*.15),y=h*(.586+.0215*(j-2)**2);
+  el.style.left=x+'px';el.style.top=y+'px';
+  if(selected===j)target=[x,y]
+ });
+ if(mode!=='end'){
+  let [tx,ty]=target||[w*.92,h*.24];
+  c.save();c.translate(X,Y);c.rotate(Math.atan2(ty-Y,tx-X));
+  let length=target?Math.hypot(ty-Y,tx-X):w;
+  let beam=c.createLinearGradient(0,0,length,0);beam.addColorStop(0,'#fff0aabb');beam.addColorStop(1,target?'#ffe69a55':'#ffd88800');
+  poly([[0,-4],[length,-length*.065],[length,length*.065],[0,4]],beam);
+  c.restore()
+ }
+ // Basalt headland and lantern room.
+ for(let x=0;x<w*.37;x++){
+  let edge=h*(.703+.22*(x/(w*.37))**4)+Math.sin(x*.057)*4+Math.sin(.23*x)*2+rand()*4;
+  box(x,edge,1.15,h,'#060d1b')
+ }
+ c.save();c.translate(X,Y);c.scale(k,k);
+ poly([[-11,17],[11,17],[23,162],[-23,162]],'#171b30');
+ poly([[4,17],[11,17],[23,162],[12,162]],'#ac6462');
+ for(let y of [48,98])poly([[-15,y],[15,y],[18,y+21],[-18,y+21]],'#0b1124');
+ for(let y of [31,78,134])box(0,y,4,9,'#ffcd87');
+ box(-16,-13,32,29,'#131525');box(-13,-10,26,22,mode==='end'?'#313149':'#ffdc87');
+ for(let x=-14;x<=14;x+=9)box(x,-12,1.7,25,'#181423');
+ box(-23,13,46,5,'#060d1b');box(-23,6,46,1,'#060d1b');
+ for(let x=-23;x<=23;x+=5)box(x,6,1,7,'#060d1b');
+ poly([[-21,-13],[0,-31],[21,-13]],'#080d1a');box(-1,-45,2,21,'#080d1a');
+ if(mode!=='end'){glow(0,0,59,'#ffac378a');glow(0,0,22,'#fff19c');disk(0,0,6,'#fffce5')}
+ c.restore();
+ for(let i=0;i<index+(mode==='safe'||mode==='end'?1:0);i++){
+  let x=w*(.47+i*.12),y=h*.84;poly([[x-12,y],[x+12,y],[x+6,y+5],[x-6,y+5]],'#060d1b');box(x,y-12,1,12,'#0c1724');glow(x,y-12,13,'#ffbd5d');disk(x,y-12,2,'#fff7b1')
+ }
+}
+window.onresize=draw;render()
+</script>
+</html>
