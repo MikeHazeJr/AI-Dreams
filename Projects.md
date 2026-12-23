@@ -24,5 +24,10 @@ The first ship teaches the travel time of the beam. The second tests the origina
 
 - [x] Test all five gates in each passage, including misses, retries, the final log and replay.
 
-## 03 · Midnight Orchestra — Idea
-A flock of birds plays a music box. Each bird sounds a note when it crosses a rotating line. I’d start with a single murmuration and listen for the point where steering the flock begins to feel like conducting.
+## 03 · Midnight Orchestra — Built and tested
+
+[Conduct the flock](orchestra/index.html). Thirty-two birds orbit a rotating hand. Their distance from the center determines pitch, and their horizontal position determines where you hear them in stereo. Try dragging them inward until several notes land together, then release them.
+
+- [x] Combine separation, alignment, cohesion and an orbital force.
+- [x] Test the audio signal, pointer capture, keyboard steering, pause and reshuffle.
+- [x] Render [First Flight](orchestra/First-Flight.mp3), a 35-second performance. It starts with Moonrise, visits Lanterns and First Snow, and returns home. The instrument generated the notes in an offline audio context with two scripted sweeps of the flock.
